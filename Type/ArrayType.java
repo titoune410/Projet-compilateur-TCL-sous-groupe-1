@@ -40,8 +40,11 @@ public class ArrayType extends Type{
 
     @Override
     public boolean equals(Object t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'equals'");
+        if(!(t instanceof ArrayType)){
+            return false;
+        }
+        ArrayType autre = (ArrayType) t;
+        return (this.tabType).equals(autre.tabType);
     }
 
     @Override
