@@ -90,8 +90,11 @@ public class UnknownType extends Type {
 
     @Override
     public boolean equals(Object t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'equals'");
+        if(!(t instanceof UnknownType)){
+            return false;
+        }
+        UnknownType autre = (UnknownType) t;
+        return ((autre.varName).equals(this.varName))&&(this.varIndex==autre.varIndex);
     }
 
     @Override
