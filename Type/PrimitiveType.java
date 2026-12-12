@@ -40,8 +40,11 @@ public  class PrimitiveType extends Type {
 
     @Override
     public boolean equals(Object t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'equals'");
+        if(!(t instanceof PrimitiveType)){ //Si t n'appartient pas à PrimitiveType, instanceof renvoie false
+            return false;
+        }
+        PrimitiveType autre = (PrimitiveType) t; //On cast t
+        return this.type==autre.type;
     }
 
     @Override
