@@ -90,11 +90,12 @@ public class UnknownType extends Type {
 
     @Override
     public boolean equals(Object t) {
+        //Deux inconnues sont égales si elles ont le même nom et le même numéro
         if(!(t instanceof UnknownType)){
             return false;
         }
         UnknownType autre = (UnknownType) t;
-        return ((autre.varName).equals(this.varName))&&(this.varIndex==autre.varIndex);
+        return ((autre.varName).equals(this.varName))&&(this.varIndex==autre.varIndex); //Appel à la méthode equals pour comparer des String
     }
 
     @Override

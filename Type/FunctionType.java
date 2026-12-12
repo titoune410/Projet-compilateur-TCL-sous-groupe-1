@@ -61,6 +61,7 @@ public class FunctionType extends Type {
 
     @Override
     public boolean equals(Object t) {
+        //Deux fonctions sont égales si elles ont le même nombre d'arguments, les mêmes types d'arguments dans le même ordre, et le même type de retour
         if(!(t instanceof FunctionType)){
             return false;
         }
@@ -69,7 +70,7 @@ public class FunctionType extends Type {
             return false;
         }
         for(int i=0; i<this.getNbArgs(); i++){
-            if(!((this.getArgsType(i)).equals(autre.getArgsType(i)))){
+            if(!((this.getArgsType(i)).equals(autre.getArgsType(i)))){ //Appel à la méthode equals pour comparer deux String
                 return false;
             }
         }

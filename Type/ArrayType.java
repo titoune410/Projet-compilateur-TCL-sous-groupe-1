@@ -40,11 +40,12 @@ public class ArrayType extends Type{
 
     @Override
     public boolean equals(Object t) {
+        //Deux tableaux sont égaux si leurs éléments sont du même type
         if(!(t instanceof ArrayType)){
             return false;
         }
         ArrayType autre = (ArrayType) t;
-        return (this.tabType).equals(autre.tabType);
+        return (this.tabType).equals(autre.tabType); //Appel à la méthode equals pour comparer des String
     }
 
     @Override
