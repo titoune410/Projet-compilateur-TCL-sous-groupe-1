@@ -46,8 +46,7 @@ public class ArrayType extends Type{
 
     @Override
     public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
+        return tabType.toString()+"[]"; //tabType est le type d'élément du tableau
     }
 
     
