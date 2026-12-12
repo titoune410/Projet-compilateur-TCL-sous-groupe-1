@@ -96,8 +96,7 @@ public class UnknownType extends Type {
 
     @Override
     public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
+        return varName+"_"+varIndex;
     }
 
     
