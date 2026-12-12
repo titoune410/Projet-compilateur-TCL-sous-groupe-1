@@ -40,7 +40,7 @@ public  class PrimitiveType extends Type {
 
     @Override
     public boolean equals(Object t) {
-        if(!(t instanceof PrimitiveType)){ //Si t n'appartient pas à PrimitiveType, instanceof renvoie false
+        if(!(t instanceof PrimitiveType)){ //Si t n'appartient pas à PrimitiveType, instanceof renvoie false, égalité impossible
             return false;
         }
         PrimitiveType autre = (PrimitiveType) t; //On cast t
