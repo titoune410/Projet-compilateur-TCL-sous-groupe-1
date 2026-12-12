@@ -67,8 +67,16 @@ public class FunctionType extends Type {
 
     @Override
     public String toString() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'toString'");
+        String rep = "(";
+        for(int i=0; i<getNbArgs(); i++){
+            if(i==0){
+                rep = rep+getArgsType(i);
+            }
+            else{
+                rep = rep+","+getArgsType(i);
+            }
+        }
+        return rep+")->"+returnType;
     }
 
 }
