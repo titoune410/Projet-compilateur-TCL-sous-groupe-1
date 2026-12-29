@@ -34,8 +34,7 @@ public class ArrayType extends Type{
 
     @Override
     public boolean contains(UnknownType v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'contains'");
+        return this.tabType.contains(v); //On isole le type de this et on effectue des appels récursifs
     }
 
     @Override
