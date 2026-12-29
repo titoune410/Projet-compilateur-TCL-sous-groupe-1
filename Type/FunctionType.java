@@ -1,5 +1,6 @@
 package Type;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 public class FunctionType extends Type {
@@ -41,10 +42,60 @@ public class FunctionType extends Type {
         return argsTypes.size();
     }
 
+    //Rajoutons une méthode d'aide qui applique à x tous les remplacements de la map
+    private Type appliquer(Map<UnknownType, Type> map, Type x){
+        for(UnknownType v : map.keySet()){
+            x = x.substitute(v, map.get(v)); 
+        }
+        return x;
+    }
+
+    //Une autre méthode d'aide qui ajoute les remplacements de m dans res
+    private void ajouter(Map<UnknownType, Type> res, Map<UnknownType, Type> m) {
+        //On met d'abord à jour les anciennes valeurs avec ce qu'on vient d'apprendre
+        for (UnknownType v : res.keySet()) {
+            res.put(v, appliquer(m, res.get(v)));
+        }
+        //Puis on ajoute les nouveaux remplacements
+        res.putAll(m);
+    }
+
     @Override
     public Map<UnknownType, Type> unify(Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'unify'");
+        //Si t est une inconnue, c'est elle qui fait le travail
+        if(t instanceof UnknownType){
+            return t.unify(this);
+        }
+        //Si t est un type primitif (int ou bool) ou un tableau, c'est impossible
+        if(!(t instanceof FunctionType)){
+            return null; 
+        }
+        FunctionType autre = (FunctionType) t; 
+        //Si le nombre d'arguments n'est pas le même, c'est impossible
+        if(this.getNbArgs()!=autre.getNbArgs()){
+            return null;
+        }
+        //On rassemble tous les remplacements trouvés dans res
+        Map<UnknownType, Type> res = new HashMap<>();
+        for(int i=0; i<this.getNbArgs(); i++){
+            //On applique d'abord ce qu'on sait déjà
+            Type a = appliquer(res, this.getArgsType(i));
+            Type b = appliquer(res, autre.getArgsType(i));
+            Map<UnknownType, Type> m = a.unify(b);
+            if (m == null) {
+                return null;
+            }
+            ajouter(res, m);
+        }
+        //Même chose pour les types de retour
+        Type a = appliquer(res, this.returnType);
+        Type b = appliquer(res, autre.returnType);
+        Map<UnknownType, Type> m = a.unify(b);
+        if (m == null) {
+            return null;
+        }
+        ajouter(res, m);
+        return res;
     }
 
     @Override
