@@ -1,4 +1,5 @@
 package Type;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -72,8 +73,18 @@ public class UnknownType extends Type {
 
     @Override
     public Map<UnknownType, Type> unify(Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'unify'");
+        //Si les deux types sont égaux, on renvoie une hashmap vide
+        if(this.equals(t)){
+            return new HashMap<>();
+        }
+        //Si t contient this, le type serait infini, ça provoque une erreur
+        if(t.contains(this)){
+            return null; 
+        }
+        //Sinon, on renvoie une hashmap : l'inconnue (this) -> sa valeur (t)
+        HashMap<UnknownType, Type> res = new HashMap<>();
+        res.put(this, t);
+        return res;
     }
 
     @Override
