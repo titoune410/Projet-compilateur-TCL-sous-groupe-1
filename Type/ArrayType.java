@@ -1,4 +1,5 @@
 package Type;
+import java.util.HashMap;
 import java.util.Map;
 
 public class ArrayType extends Type{
@@ -22,8 +23,17 @@ public class ArrayType extends Type{
 
     @Override
     public Map<UnknownType, Type> unify(Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'unify'");
+        //Si t est aussi un tableau, on unifie les types des éléments
+        if(t instanceof ArrayType){
+            ArrayType autre = (ArrayType) t; 
+            return (this.tabType).unify(autre.tabType);
+        }
+        //Si t est une inconnue, on utilise la méthode unify sur t
+        if(t instanceof UnknownType){
+            return t.unify(this);
+        }
+        //Sinon, t est un type primitif (int ou bool) ou une fonction, erreur
+        return null;
     }
 
     @Override
