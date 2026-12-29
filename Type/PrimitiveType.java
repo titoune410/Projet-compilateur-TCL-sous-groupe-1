@@ -28,8 +28,7 @@ public  class PrimitiveType extends Type {
 
     @Override
     public Type substitute(UnknownType v, Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'substitute'");
+        return this; //Aucune inconnues à remplacer
     }
 
     @Override
