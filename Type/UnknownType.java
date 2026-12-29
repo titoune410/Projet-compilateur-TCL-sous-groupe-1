@@ -78,8 +78,14 @@ public class UnknownType extends Type {
 
     @Override
     public Type substitute(UnknownType v, Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'substitute'");
+        //Si this est l'inconnue v, on renvoie t
+        if(this.equals(v)){
+            return t;
+        }
+        //Sinon, on renvoie this
+        else{
+            return this;
+        }
     }
 
     @Override
