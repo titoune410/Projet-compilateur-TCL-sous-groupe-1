@@ -1,4 +1,5 @@
 package Type;
+import java.util.HashMap;
 import java.util.Map;
 
 public  class PrimitiveType extends Type {
@@ -22,8 +23,18 @@ public  class PrimitiveType extends Type {
 
     @Override
     public Map<UnknownType, Type> unify(Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'unify'");
+        //Si les deux types sont égaux, on renvoie une hashmap vide (rien à remplacer)
+        if(this.equals(t)){
+            return new HashMap<>();
+        }
+        //Si c'est une inconnue, on renvoie une hashmap : l'inconnue -> sa valeur
+        if(t instanceof UnknownType){
+            HashMap<UnknownType, Type> res = new HashMap<>();
+            res.put((UnknownType) t, this);
+            return res;
+        }
+        //Sinon, erreur
+        return null;
     }
 
     @Override
