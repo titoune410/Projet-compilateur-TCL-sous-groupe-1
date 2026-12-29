@@ -55,8 +55,12 @@ public class FunctionType extends Type {
 
     @Override
     public boolean contains(UnknownType v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'contains'");
+        for(int i=0; i<this.getNbArgs(); i++){
+            if((this.getArgsType(i)).contains(v)){
+                return true;
+            }
+        }
+        return (this.returnType).contains(v); 
     }
 
     @Override
