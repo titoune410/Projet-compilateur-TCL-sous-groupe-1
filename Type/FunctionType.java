@@ -49,8 +49,13 @@ public class FunctionType extends Type {
 
     @Override
     public Type substitute(UnknownType v, Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'substitute'");
+        ArrayList<Type> nouveauxArgs = new ArrayList<>(); 
+        for(int i=0; i<this.getNbArgs(); i++){
+            //On remplace v par t dans this et on l'ajoute à la nouvelle liste d'arguments
+            nouveauxArgs.add((this.getArgsType(i)).substitute(v, t));
+        }
+        Type nouveau = new FunctionType((this.returnType).substitute(v, t), nouveauxArgs);
+        return nouveau; 
     }
 
     @Override
