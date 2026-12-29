@@ -27,13 +27,13 @@ public  class PrimitiveType extends Type {
         if(this.equals(t)){
             return new HashMap<>();
         }
-        //Si c'est une inconnue, on renvoie une hashmap : l'inconnue -> sa valeur
+        //Si t est une inconnue, on renvoie une hashmap : l'inconnue (t) -> sa valeur (this)
         if(t instanceof UnknownType){
             HashMap<UnknownType, Type> res = new HashMap<>();
             res.put((UnknownType) t, this);
             return res;
         }
-        //Sinon, erreur
+        //Sinon, t est un autre type primitif (fonction ou tableau) et ne pourra donc jamais être égal à this (int ou bool)
         return null;
     }
 
