@@ -28,8 +28,9 @@ public class ArrayType extends Type{
 
     @Override
     public Type substitute(UnknownType v, Type t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'substitute'");
+        //On identifie v dans this puis on remplace v par t
+        Type nouveau = (this.tabType).substitute(v, t);
+        return new ArrayType(nouveau); 
     }
 
     @Override
