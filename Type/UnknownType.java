@@ -84,8 +84,7 @@ public class UnknownType extends Type {
 
     @Override
     public boolean contains(UnknownType v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'contains'");
+        return this.equals(v); //this contient v SSI ils sont de même type
     }
 
     @Override

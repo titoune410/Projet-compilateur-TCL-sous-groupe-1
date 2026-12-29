@@ -34,7 +34,7 @@ public  class PrimitiveType extends Type {
 
     @Override
     public boolean contains(UnknownType v) {
-        return false; //Car PrimitiveType = int | bool et un int ou bool ne peut rien "contenir"
+        return false; //Car int et bool ne sont pas construit à partir d'autres type, ils ne "contiennent" rien
     }
 
     @Override
