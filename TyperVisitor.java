@@ -1,6 +1,10 @@
 import java.util.HashMap;
 import java.util.Map;
 
+import Type.ArrayType;
+
+import Type.PrimitiveType; 
+
 import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
 
 import Type.Type;
@@ -40,8 +44,8 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitInteger(grammarTCLParser.IntegerContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitInteger'");
+        //Un entier, peu importe sa valeur, est toujours de type int
+        return new PrimitiveType(Type.Base.INT);
     }
 
     @Override
@@ -52,8 +56,8 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitBrackets(grammarTCLParser.BracketsContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitBrackets'");
+        //On regarde ce qu'il y'a entre les parenthèses et on appelle la méthode visit
+        return visit(ctx.expr());
     }
 
     @Override
@@ -64,8 +68,8 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitBoolean(grammarTCLParser.BooleanContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitBoolean'");
+        //Un booléen (true ou false) est toujours de type bool
+        return new PrimitiveType(Type.Base.BOOL);
     }
 
     @Override
@@ -106,14 +110,26 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitBase_type(grammarTCLParser.Base_typeContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitBase_type'");
+        //On récupère le type écrit au début
+        String type = ctx.BASE_TYPE().getText();
+        //Si c'est un entier, on renvoie int
+        if(type.equals("int")){
+            return new PrimitiveType(Type.Base.INT);
+        }
+        //Si c'est un booléen, on renvoie bool
+        if(type.equals("bool")){
+            return new PrimitiveType(Type.Base.BOOL);
+        }
+        //Sinon, c'est une inconnue
+        return new UnknownType();
     }
 
     @Override
     public Type visitTab_type(grammarTCLParser.Tab_typeContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitTab_type'");
+        //On récupère le type d'éléments du tableau
+        Type elements = visit(ctx.type());
+        //On en fait un nouveau tableau de ce même type
+        return new ArrayType(elements);
     }
 
     @Override
