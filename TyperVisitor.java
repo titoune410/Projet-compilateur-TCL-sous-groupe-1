@@ -20,26 +20,80 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitNegation(grammarTCLParser.NegationContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitNegation'");
+        Type t = visit(ctx.expr());                             // Calcule le type de expr dans !expr
+        Type boolType = new PrimitiveType(Type.Base.BOOL);      // Crée le type attendu : bool
+        Map<UnknownType, Type> subst = t.unify(boolType);       // Vérifie que t est compatible avec bool
+        if (subst == null) {                                    // null = incompatible (ex: !5)
+            throw new RuntimeException("Erreur : bool attendu après '!'");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour les variables déjà connues
+            e.setValue(e.getValue().substituteAll(subst));    // Applique la nouvelle substitution
+        }
+        return boolType;                                        // Le résultat de !expr est bool
     }
 
     @Override
     public Type visitComparison(grammarTCLParser.ComparisonContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitComparison'");
+        Type left = visit(ctx.expr(0));                         // Calcule le type à gauche de <, <=, >, >=
+        Type right = visit(ctx.expr(1));                        // Calcule le type à droite
+        Type intType = new PrimitiveType(Type.Base.INT);        // Les comparaisons ne s'appliquent qu'à des int
+
+        Map<UnknownType, Type> s1 = left.unify(intType);        // Unifie la gauche avec int
+        if (s1 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : int attendu à gauche de la comparaison");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s1
+            e.setValue(e.getValue().substituteAll(s1));
+        }
+
+        right = right.substituteAll(s1);                        // Applique s1 à droite
+        Map<UnknownType, Type> s2 = right.unify(intType);       // Unifie la droite avec int
+        if (s2 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : int attendu à droite de la comparaison");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s2
+            e.setValue(e.getValue().substituteAll(s2));
+        }
+        return new PrimitiveType(Type.Base.BOOL);               // Une comparaison renvoie toujours bool
     }
 
     @Override
     public Type visitOr(grammarTCLParser.OrContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitOr'");
+        Type left = visit(ctx.expr(0));                         // Calcule le type à gauche de ||
+        Type right = visit(ctx.expr(1));                        // Calcule le type à droite de ||
+        Type boolType = new PrimitiveType(Type.Base.BOOL);      // Les deux côtés doivent être bool
+
+        Map<UnknownType, Type> s1 = left.unify(boolType);       // Unifie la gauche avec bool
+        if (s1 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : bool attendu à gauche de ||");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s1
+            e.setValue(e.getValue().substituteAll(s1));
+        }
+
+        right = right.substituteAll(s1);                        // Applique s1 à droite
+        Map<UnknownType, Type> s2 = right.unify(boolType);      // Unifie la droite avec bool
+        if (s2 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : bool attendu à droite de ||");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s2
+            e.setValue(e.getValue().substituteAll(s2));
+        }
+        return boolType;                                        // Le résultat de || est bool
     }
 
     @Override
     public Type visitOpposite(grammarTCLParser.OppositeContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitOpposite'");
+        Type t = visit(ctx.expr());                             // Calcule le type de expr dans -expr
+        Type intType = new PrimitiveType(Type.Base.INT);        // Crée le type attendu : int
+        Map<UnknownType, Type> subst = t.unify(intType);        // Vérifie que t est compatible avec int
+        if (subst == null) {                                    // null = incompatible (ex: -true)
+            throw new RuntimeException("Erreur : int attendu après '-'");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour les variables déjà connues
+            e.setValue(e.getValue().substituteAll(subst));    // Applique la nouvelle substitution
+        }
+        return intType;                                         // Le résultat de -expr est int
     }
 
     @Override
@@ -74,8 +128,27 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitAnd(grammarTCLParser.AndContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitAnd'");
+        Type left = visit(ctx.expr(0));                         // Calcule le type à gauche de &&
+        Type right = visit(ctx.expr(1));                        // Calcule le type à droite de &&
+        Type boolType = new PrimitiveType(Type.Base.BOOL);      // Les deux côtés doivent être bool
+
+        Map<UnknownType, Type> s1 = left.unify(boolType);       // Unifie la gauche avec bool
+        if (s1 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : bool attendu à gauche de &&");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s1
+            e.setValue(e.getValue().substituteAll(s1));
+        }
+
+        right = right.substituteAll(s1);                        // Applique s1 à droite
+        Map<UnknownType, Type> s2 = right.unify(boolType);      // Unifie la droite avec bool
+        if (s2 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : bool attendu à droite de &&");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s2
+            e.setValue(e.getValue().substituteAll(s2));
+        }
+        return boolType;                                        // Le résultat de && est bool
     }
 
     @Override
@@ -86,14 +159,41 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitMultiplication(grammarTCLParser.MultiplicationContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitMultiplication'");
+        Type left = visit(ctx.expr(0));                         // Calcule le type à gauche de *, / ou %
+        Type right = visit(ctx.expr(1));                        // Calcule le type à droite de *, / ou %
+        Type intType = new PrimitiveType(Type.Base.INT);        // Crée le type attendu : int
+
+        Map<UnknownType, Type> s1 = left.unify(intType);        // Unifie la gauche avec int
+        if (s1 == null) {                                       // Si impossible -> erreur de typage
+            throw new RuntimeException("Erreur : int attendu à gauche de * / %");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour la map types avec s1
+            e.setValue(e.getValue().substituteAll(s1));
+        }
+
+        right = right.substituteAll(s1);                        // Applique s1 à droite (si même variable auto)
+        Map<UnknownType, Type> s2 = right.unify(intType);       // Unifie la droite avec int
+        if (s2 == null) {                                       // Si impossible -> erreur de typage
+            throw new RuntimeException("Erreur : int attendu à droite de * / %");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour la map types avec s2
+            e.setValue(e.getValue().substituteAll(s2));
+        }
+        return intType;                                         // Le résultat est toujours int
     }
 
     @Override
     public Type visitEquality(grammarTCLParser.EqualityContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitEquality'");
+        Type left = visit(ctx.expr(0));                         // Calcule le type à gauche de == ou !=
+        Type right = visit(ctx.expr(1));                        // Calcule le type à droite
+        Map<UnknownType, Type> subst = left.unify(right);       // Les 2 côtés doivent avoir le même type
+        if (subst == null) {                                    // Si types différents (ex: 1 == true) -> erreur
+            throw new RuntimeException("Erreur : impossible de comparer " + left + " et " + right);
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec les substitutions
+            e.setValue(e.getValue().substituteAll(subst));
+        }
+        return new PrimitiveType(Type.Base.BOOL);               // == et != renvoient toujours bool
     }
 
     @Override
@@ -104,8 +204,27 @@ public class TyperVisitor extends AbstractParseTreeVisitor<Type> implements gram
 
     @Override
     public Type visitAddition(grammarTCLParser.AdditionContext ctx) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visitAddition'");
+        Type left = visit(ctx.expr(0));                         // Calcule le type à gauche de + ou -
+        Type right = visit(ctx.expr(1));                        // Calcule le type à droite de + ou -
+        Type intType = new PrimitiveType(Type.Base.INT);        // Crée le type attendu : int
+
+        Map<UnknownType, Type> s1 = left.unify(intType);        // Unifie la gauche avec int
+        if (s1 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : int attendu à gauche de + / -");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s1
+            e.setValue(e.getValue().substituteAll(s1));
+        }
+
+        right = right.substituteAll(s1);                        // Applique s1 à droite
+        Map<UnknownType, Type> s2 = right.unify(intType);       // Unifie la droite avec int
+        if (s2 == null) {                                       // Si impossible -> erreur
+            throw new RuntimeException("Erreur : int attendu à droite de + / -");
+        }
+        for (Map.Entry<UnknownType, Type> e : types.entrySet()) { // Met à jour types avec s2
+            e.setValue(e.getValue().substituteAll(s2));
+        }
+        return intType;                                         // Le résultat est toujours int
     }
 
     @Override
